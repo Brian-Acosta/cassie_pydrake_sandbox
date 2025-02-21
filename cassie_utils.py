@@ -41,11 +41,13 @@ def make_cassie_model(urdf: str) -> Tuple[MultibodyPlant, Context]:
     }
 
     for joint_name, stiffness in joint_stiffness_map.items():
-        plant.AddForceElement(
-            RevoluteSpring(
-                plant.GetJointByName(joint_name), 0, stiffness
+        # skip adding springs when using fixed-spring cassie
+        if plant.GetJointByName(joint_name).num_velocities() == 1:
+            plant.AddForceElement(
+                RevoluteSpring(
+                    plant.GetJointByName(joint_name), 0, stiffness
+                )
             )
-        )
 
     # Add reflected inertia
     rotor_inertias = 1e-6 * np.array([61, 61, 61, 61, 365, 365, 365, 365, 4.9, 4.9])
